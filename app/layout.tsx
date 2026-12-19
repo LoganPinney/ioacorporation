@@ -1,3 +1,4 @@
+import { SITE_TITLE, SITE_DESCRIPTION } from "../lib/company";
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
@@ -12,17 +13,15 @@ const geistSans = localFont({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://ioacorporation.com"),
-  title: "Integrated Operations Advisory Inc. | IOA",
-  description:
-    "Integrated Operations Advisory designs digital orchestration systems, data architecture, connected workflows, internal tools and governance for complex operations.",
+  title: SITE_TITLE,
+  description: SITE_DESCRIPTION,
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     url: "/",
     siteName: "Integrated Operations Advisory",
-    title: "Integrated systems for complex operations | IOA",
-    description:
-      "Integrated operational systems for complex enterprise operations.",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
     images: [
       {
         url: "/og-ioa.png",
@@ -35,16 +34,15 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Integrated operations advisory | IOA",
-    description:
-      "Integrated operational systems for complex enterprise operations.",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
     images: ["/og-ioa.png"],
   },
   robots: { index: true, follow: true },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#112731",
+  themeColor: "#fbfcf8",
   colorScheme: "light",
 };
 

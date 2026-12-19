@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+import { Arrow } from "./Arrow";
 import { useRef } from "react";
 
 export function Header() {
@@ -8,11 +10,10 @@ export function Header() {
     if (menuRef.current) menuRef.current.open = false;
   }
   const navItems = [
-    ["Capabilities", "#capabilities"],
-    ["Approach", "#approach"],
-    ["Systems", "#enterprise-systems"],
-    ["Start here", "#first-engagement"],
-    ["Company", "#company"],
+    ["Services", "#capabilities"],
+    ["Example workflow", "#example"],
+    ["How we work", "#approach"],
+    ["About us", "#company"],
   ];
 
   return (
@@ -23,7 +24,8 @@ export function Header() {
           href="#overview"
           aria-label="Integrated Operations Advisory home"
         >
-          IOA <span>Integrated Operations Advisory</span>
+          <Image src="/favicon.svg" width={39} height={39} alt="" />
+          IOA <span>Integrated Operations<br />Advisory</span>
         </a>
         <nav className="desktop-nav" aria-label="Primary navigation">
           {navItems.map(([label, href]) => (
@@ -31,7 +33,7 @@ export function Header() {
               {label}
             </a>
           ))}
-          <a href="#contact">Let’s talk ↗</a>
+          <a className="button" href="#contact">Get in touch <Arrow direction="up-right" /></a>
         </nav>
         <details
           className="mobile-nav"

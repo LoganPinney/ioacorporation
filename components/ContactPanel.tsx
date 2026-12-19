@@ -1,5 +1,6 @@
 "use client";
 
+import { Arrow } from "./Arrow";
 import { useState } from "react";
 import { CONTACT_EMAIL, CONTACT_HREF } from "../lib/company";
 
@@ -17,15 +18,8 @@ export function ContactPanel() {
 
   return (
     <div className="contact-panel">
-      <h3>A brief introduction is enough.</h3>
-      <p>Tell us what needs to work better. You can start with:</p>
-      <ul className="contact-prompts">
-        <li>The operation or team you are responsible for</li>
-        <li>Where approvals, information or handoffs get stuck</li>
-        <li>What you need the operation to support next</li>
-      </ul>
-      <a className="button button-primary" href={CONTACT_HREF}>
-        Email IOA <span aria-hidden="true">↗</span>
+      <a className="button" href={CONTACT_HREF}>
+        Email IOA <Arrow direction="up-right" />
       </a>
       <div className="contact-address-row">
         <span>{CONTACT_EMAIL}</span>
@@ -35,9 +29,7 @@ export function ContactPanel() {
       </div>
       <p className="contact-status" role="status" aria-live="polite">{status}</p>
       <p className="contact-disclosure">
-        The email link opens your email app. You review and send the message
-        yourself. If no app opens, copy the address and use your usual email
-        service. Please leave out confidential information.
+        This opens your email app. Please leave out confidential information.
       </p>
     </div>
   );

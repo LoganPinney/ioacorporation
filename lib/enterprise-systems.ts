@@ -1,35 +1,21 @@
 export const enterpriseSystems = [
   {
-    id: "architecture",
-    label: "01 / STRUCTURE",
-    title: "Operational architecture & workflow engineering",
-    description:
-      "Design how work moves across teams: responsibilities, handoffs, approvals, exceptions and the rules that connect them.",
-    disciplines: ["Operating models", "Workflow engineering"],
+    id: "automation",
+    title: "Workflow automation",
+    description: "We automate routine tasks like routing requests, sending reminders and following up on approvals.",
+    details: ["Process mapping and redesign", "Approval rules and exceptions", "Automatic alerts and status updates"],
   },
   {
-    id: "delivery",
-    label: "02 / EXECUTION",
-    title: "Systems integration, internal tools & automation",
-    description:
-      "Connect applications and operational records. Build internal interfaces and automation around defined processes, ownership and controls.",
-    disciplines: ["Systems integration", "Internal tools", "Automation"],
+    id: "tools",
+    title: "Custom internal tools",
+    description: "We build forms, dashboards and tracking tools so your team can manage work in one place.",
+    details: ["Intake forms with data checks", "Shared task queues and dashboards", "Permissions and activity history"],
   },
   {
-    id: "information",
-    label: "03 / INFORMATION",
-    title: "Data architecture & decision systems",
-    description:
-      "Define authoritative records, data relationships and validation. Structure the information, criteria and escalation paths that support operational decisions.",
-    disciplines: ["Data architecture", "Decision systems"],
-  },
-  {
-    id: "governance",
-    label: "04 / CONTROL",
-    title: "Governance & operational stewardship",
-    description:
-      "Establish accountability, permissions, change controls and review points. Carry documentation, maintainability and operational transfer into implementation.",
-    disciplines: ["Governance", "Implementation & transfer"],
+    id: "integration",
+    title: "Systems integration",
+    description: "We connect the software you already use so your team can enter data once and keep records in sync.",
+    details: ["Data mapping and validation", "Connections between apps via APIs", "Checks for duplicate or missing records"],
   },
 ] as const;
 

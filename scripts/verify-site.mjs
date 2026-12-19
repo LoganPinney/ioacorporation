@@ -47,27 +47,38 @@ try {
     anchors.filter((anchor) => !document.getElementById(anchor.getAttribute("href").slice(1))).map((anchor) => anchor.getAttribute("href")));
   assert.deepEqual(brokenAnchors, []);
 
-  for (const width of [1440, 820, 768, 390, 320]) {
+  assert.match(await page.locator("h1").innerText(), /We build tools\s+and automate\s+workflows\./);
+  assert.equal(await page.locator(".practitioner-profile").count(), 2);
+  for (const width of [1440, 1024, 820, 768, 390, 320]) {
     await page.setViewportSize({ width, height: 1000 });
     await page.getByRole("link", { name: "Integrated Operations Advisory home", exact: true }).click();
+    await page.waitForFunction(() => window.scrollY === 0);
+    await page.locator(".hero-art").evaluate(image => image.decode());
+    await page.screenshot({ path: `${evidenceDirectory}/home-${width}.png` });
     if (width <= 800) await page.locator(".mobile-nav summary").click();
-    await page.getByRole("link", { name: "Systems", exact: true }).click();
-    await page.waitForFunction(() => location.hash === "#enterprise-systems" && Math.abs(document.querySelector("#enterprise-systems").getBoundingClientRect().top - parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)) < 3);
-    assert.equal(await page.locator("#enterprise-systems .system-card").count(), 4);
-    assert.ok(await page.getByRole("heading", { name: "Delivery with discretion.", exact: true }).isVisible());
+    await page.getByRole("link", { name: "Services", exact: true }).click();
+    await page.waitForFunction(() => location.hash === "#capabilities" && Math.abs(document.querySelector("#capabilities").getBoundingClientRect().top - parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)) < 3);
+    const services = page.locator(".system-card");
+    assert.deepEqual(await services.locator("h3").allTextContents(), ["Workflow automation", "Custom internal tools", "Systems integration"]);
+    for (const service of await services.all()) {
+      await service.locator("summary").click();
+      assert.ok(await service.locator("ul").isVisible());
+      await service.locator("summary").click();
+      assert.equal(await service.locator("ul").isVisible(), false);
+    }
     assert.equal(await page.locator(".published-studies").count(), 0);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `Horizontal overflow at ${width}px`);
-    await page.locator("#enterprise-systems").screenshot({ path: `${evidenceDirectory}/systems-${width}.png` });
+    await page.locator("#capabilities").screenshot({ path: `${evidenceDirectory}/systems-${width}.png` });
     if (width <= 800) {
       await page.locator(".mobile-nav summary").click();
-      assert.ok(await page.getByRole("link", { name: "Start here", exact: true }).isVisible());
-      await page.getByRole("link", { name: "Start here", exact: true }).click();
+      assert.ok(await page.getByRole("link", { name: "How we work", exact: true }).isVisible());
+      await page.getByRole("link", { name: "How we work", exact: true }).click();
       assert.equal(await page.locator(".mobile-nav").getAttribute("open"), null);
     } else {
-      await page.getByRole("link", { name: "Start here", exact: true }).click();
+      await page.getByRole("link", { name: "How we work", exact: true }).click();
     }
-    await page.waitForFunction(() => location.hash === "#first-engagement" && Math.abs(document.querySelector("#first-engagement").getBoundingClientRect().top - parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)) < 3);
-    assert.ok(await page.getByRole("heading", { name: "A practical decision package", exact: true }).isVisible());
+    await page.waitForFunction(() => location.hash === "#approach" && Math.abs(document.querySelector("#approach").getBoundingClientRect().top - parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)) < 3);
+    assert.ok(await page.getByRole("heading", { name: "Get a plan you can use", exact: true }).isVisible());
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `Horizontal overflow at ${width}px`);
     await page.screenshot({ path: `${evidenceDirectory}/diagnostic-${width}.png` });
     if (width <= 800) {
@@ -77,12 +88,21 @@ try {
       assert.ok(await page.locator(".mobile-nav summary").evaluate((element) => element === document.activeElement));
     }
     await page.getByRole("link", { name: "Discuss a diagnostic", exact: true }).click();
-    await page.waitForFunction(() => location.hash === "#contact" && Math.abs(document.querySelector("#contact").getBoundingClientRect().top - parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)) < 3);
+    await page.waitForFunction(() => location.hash === "#contact" && document.querySelector("#contact").getBoundingClientRect().top < innerHeight && (Math.abs(document.querySelector("#contact").getBoundingClientRect().top - parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)) < 3 || document.documentElement.scrollHeight - scrollY - innerHeight < 2));
     assert.ok(await page.getByRole("link", { name: "Email IOA", exact: true }).isVisible());
     await page.screenshot({ path: `${evidenceDirectory}/contact-${width}.png` });
     console.log(`Navigation and contact layout passed at ${width}px.`);
   }
 
+  await page.setViewportSize({ width: 1440, height: 960 });
+  await page.getByRole("link", { name: "Example workflow" }).click();
+  await page.waitForFunction(() => location.hash === "#example" && Math.abs(document.querySelector("#example").getBoundingClientRect().top - parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)) < 3);
+  assert.equal(await page.locator("#example li").count(), 3);
+  await page.screenshot({ path: `${evidenceDirectory}/example.png` });
+  await page.getByRole("link", { name: "About us" }).click();
+  await page.waitForFunction(() => location.hash === "#company");
+  await page.getByRole("link", { name: "Get in touch", exact: true }).click();
+  await page.waitForFunction(() => location.hash === "#contact");
   const emailURL = new URL(await page.getByRole("link", { name: "Email IOA", exact: true }).getAttribute("href"));
   assert.equal(emailURL.protocol, "mailto:");
   assert.equal(emailURL.pathname, "contact@ioacorporation.com");
@@ -101,14 +121,14 @@ try {
   await page.getByRole("status").filter({ hasText: "Copy is unavailable" }).waitFor();
   assert.ok(await page.getByRole("link", { name: "Email IOA", exact: true }).isVisible());
 
-  await page.getByRole("button", { name: "Pause Fig. 01 animation", exact: true }).click();
-  assert.equal(await page.locator(".operating-model").getAttribute("data-paused"), "true");
-  await page.getByRole("button", { name: "Resume Fig. 01 animation", exact: true }).click();
-  assert.equal(await page.locator(".operating-model").getAttribute("data-paused"), "false");
+  await page.getByRole("button", { name: "Pause approval workflow animation", exact: true }).click();
+  assert.equal(await page.locator(".workflow").getAttribute("data-paused"), "true");
+  await page.getByRole("button", { name: "Resume approval workflow animation", exact: true }).click();
+  assert.equal(await page.locator(".workflow").getAttribute("data-paused"), "false");
   await page.emulateMedia({ reducedMotion: "reduce" });
-  assert.equal(await page.getByRole("button", { name: "Pause Fig. 01 animation", exact: true }).isVisible(), false);
-  assert.ok(await page.locator(".operating-model .figure-reduced-motion").isVisible());
-  assert.equal(await page.locator(".model-layer").first().evaluate((element) => getComputedStyle(element).animationName), "none");
+  assert.equal(await page.getByRole("button", { name: "Pause approval workflow animation", exact: true }).isVisible(), false);
+  assert.ok(await page.locator(".workflow .figure-reduced-motion").isVisible());
+  assert.equal(await page.locator(".workflow li span").first().evaluate((element) => getComputedStyle(element).animationName), "none");
 
   const imageURL = await page.locator('meta[property="og:image"]').getAttribute("content");
   assert.equal(imageURL, "https://ioacorporation.com/og-ioa.png");
